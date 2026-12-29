@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
 
-config_file=~/.config/hypr/hyprland.conf
-mod=$(grep '^\$mod=' "$config_file" | head -1 | cut -d= -f2)
+set -euo pipefail
 
-if [ -z "$mod" ]; then
-    mod="SUPER"
-fi
-
-keybinds=$(grep '^bind=' "$config_file" | sed "s/^bind=//; s/\$mod/$mod/g")
+keybinds=$(hyprctl binds -j | jq -r '
+    def hasmod($mods; $bit): (($mods / $bit | floor) % 2) == 1;
+    .[] as $bind
+    | ($bind.modmask // 0) as $mods
+    | ([
+        if hasmod($mods; 64) then "SUPER" else empty end,
+        if hasmod($mods; 8) then "ALT" else empty end,
+        if hasmod($mods; 4) then "CTRL" else empty end,
+        if hasmod($mods; 1) then "SHIFT" else empty end
+      ] + [
+        if ($bind.key // "") != "" then $bind.key
+        elif ($bind.keycode // 0) != 0 then "code:\($bind.keycode)"
+        else "mouse:\($bind.mouse // "unknown")"
+        end
+      ]) as $key
+    | "\($key | join(" + ")) -> \($bind.dispatcher) \($bind.arg // "")"
+')
 
 if pgrep -x rofi > /dev/null; then
     pkill rofi

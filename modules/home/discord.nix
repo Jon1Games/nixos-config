@@ -2,7 +2,6 @@
 {
   home.packages = with pkgs; [
     webcord		# Pricavy & Discord Terms of Servive (no mods)
-    # vesktop		# Vencord (mods)
   ];
 
   # Configure XDG portal permissions to allow screen sharing by default
