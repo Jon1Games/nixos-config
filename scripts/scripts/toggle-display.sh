@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-DISPLAY="eDP-1"
+MONITOR="eDP-1"
 
-if hyprctl monitors | grep -q "^Monitor $DISPLAY"; then
-    hyprctl keyword monitor "$DISPLAY,disable"
+if hyprctl monitors | grep -q "^Monitor $MONITOR"; then
+    hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })'
 else
-    hyprctl keyword monitor "$DISPLAY,preferred,auto,1"
+    hyprctl eval 'hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1 })'
 fi

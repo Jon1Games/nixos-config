@@ -11,22 +11,23 @@ let
 
   # [[ ]] long strings so quotes inside commands don't need escaping
   exec = cmd: ''hl.dsp.exec_cmd([[${cmd}]])'';
+  execWithRules = cmd: rules: ''hl.dsp.exec_cmd([[${cmd}]], ${rules})'';
 
   focusWs = ws: ''hl.dsp.focus({ workspace = "${ws}" })'';
   focusDir = d: ''hl.dsp.focus({ direction = "${d}" })'';
+  focusWindow = window: ''hl.dsp.focus({ window = "${window}" })'';
   moveWs = ws: ''hl.dsp.window.move({ workspace = "${ws}" })'';
   moveWsSilent = ws: ''hl.dsp.window.move({ workspace = "${ws}", follow = false })'';
   moveDir = d: ''hl.dsp.window.move({ direction = "${d}" })'';
+  moveBy = x: y: ''hl.dsp.window.move({ x = ${toString x}, y = ${toString y}, relative = true })'';
+  resizeBy = x: y: ''hl.dsp.window.resize({ x = ${toString x}, y = ${toString y}, relative = true })'';
   fs = m: ''hl.dsp.window.fullscreen({ mode = "${m}" })'';
 
-  # hyprctl fallback for dispatchers I don't know the Lua name of
-  hctl = args: exec "hyprctl dispatch ${args}";
-
   dirs = [
-    { k = "left";  v = "h"; d = "l"; vec = "-80 0"; }
-    { k = "right"; v = "l"; d = "r"; vec = "80 0"; }
-    { k = "up";    v = "k"; d = "u"; vec = "0 -80"; }
-    { k = "down";  v = "j"; d = "d"; vec = "0 80"; }
+    { k = "left";  v = "h"; d = "l"; dx = -80; dy = 0; }
+    { k = "right"; v = "l"; d = "r"; dx = 80; dy = 0; }
+    { k = "up";    v = "k"; d = "u"; dx = 0; dy = -80; }
+    { k = "down";  v = "j"; d = "d"; dx = 0; dy = 80; }
   ];
   dirName = { l = "left"; r = "right"; u = "up"; d = "down"; };
 
@@ -50,19 +51,19 @@ in
         # apps
         (bind "${mod} + F1" (exec "show-keybinds"))
         (bind "${mod} + Return" (exec "ghostty --gtk-single-instance=true"))
-        (bind "ALT + Return" (hctl "exec '[float; size 1111 700] ghostty'"))
-        (bind "${mod} + SHIFT + Return" (hctl "exec '[fullscreen] ghostty'"))
-        (bind "${mod} + B" (hctl "exec '[workspace 1 silent] zen-beta'"))
+        (bind "ALT + Return" (execWithRules "ghostty" "{ float = true, size = { 1111, 700 } }"))
+        (bind "${mod} + SHIFT + Return" (execWithRules "ghostty" "{ fullscreen = true }"))
+        (bind "${mod} + B" (execWithRules "zen-beta" "{ workspace = \"1 silent\" }"))
         (bind "${mod} + D" (exec "toggle-rofi rofi -show drun"))
         (bind "${mod} + SHIFT + D" (exec "vesktop --enable-features=UseOzonePlatform --ozone-platform=wayland"))
         (bind "${mod} + E" (exec "nemo"))
-        (bind "ALT + E" (hctl "exec '[float; size 1111 700] nemo'"))
+        (bind "ALT + E" (execWithRules "nemo" "{ float = true, size = { 1111, 700 } }"))
         (bind "${mod} + SHIFT + B" (exec "toggle-waybar"))
         (bind "${mod} + C" (exec "hyprpicker -a"))
         (bind "${mod} + W" (exec "wallpaper-picker"))
-        (bind "${mod} + SHIFT + W" (hctl "exec '[float; size 925 615] waypaper'"))
+        (bind "${mod} + SHIFT + W" (execWithRules "waypaper" "{ float = true, size = { 925, 615 } }"))
         (bind "${mod} + N" (exec "swaync-client -t -sw"))
-        (bind "CTRL + SHIFT + Escape" (hctl "exec '[workspace 9] missioncenter'"))
+        (bind "CTRL + SHIFT + Escape" (execWithRules "missioncenter" "{ workspace = \"9\" }"))
         (bind "${mod} + equal" (exec "woomer"))
         (bind "${mod} + P" (exec "power-profile-menu"))
         (bind "${mod} + T" (exec "toggle-oppacity"))
@@ -81,8 +82,8 @@ in
         (bind "${mod} + Space" (exec "toggle-float"))
 
         # focus floating / tiled
-        (bind "CTRL + ALT + up" (hctl "focuswindow floating"))
-        (bind "CTRL + ALT + down" (hctl "focuswindow tiled"))
+        (bind "CTRL + ALT + up" (focusWindow "floating"))
+        (bind "CTRL + ALT + down" (focusWindow "tiled"))
 
         # empty workspace
         (bind "${mod} + CTRL + C" (moveWs "empty"))
@@ -119,7 +120,7 @@ in
       # focus (arrows + vim keys), then raise
       ++ lib.concatMap (x: lib.concatMap (key: [
         (bind "${mod} + ${key}" (focusDir (dirName.${x.d})))
-        (bind "${mod} + ${key}" (hctl "alterzorder top"))
+        (bind "${mod} + ${key}" ''hl.dsp.window.alter_zorder({ mode = "top" })'')
       ]) [ x.k x.v ]) dirs
 
       # move window in direction
@@ -129,12 +130,12 @@ in
 
       # nudge window
       ++ lib.concatMap (x: map (key:
-        bind "${mod} + ALT + ${key}" (hctl "moveactive ${x.vec}")
+        bind "${mod} + ALT + ${key}" (moveBy x.dx x.dy)
       ) [ x.k x.v ]) dirs
 
       # resize (repeating)
       ++ lib.concatMap (x: map (key:
-        repeating "${mod} + CTRL + ${key}" (hctl "resizeactive ${x.vec}")
+        repeating "${mod} + CTRL + ${key}" (resizeBy x.dx x.dy)
       ) [ x.k x.v ]) dirs
 
       # workspaces
