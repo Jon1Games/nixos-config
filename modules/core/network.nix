@@ -3,7 +3,7 @@
 
     imports = [
       ./netbird.nix
-    ]
+    ];
 
   networking = {
     hostName = "${host}";
