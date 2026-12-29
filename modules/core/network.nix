@@ -1,9 +1,9 @@
 { pkgs, host, ... }:
 {
-  services.netbird = {
-    enable = true;
-    useRoutingFeatures = "client";
-  };
+
+    imports = [
+      ./netbird.nix
+    ]
 
   networking = {
     hostName = "${host}";
