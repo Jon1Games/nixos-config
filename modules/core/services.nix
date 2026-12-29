@@ -6,6 +6,7 @@
     gnome = {
       tinysparql.enable = true;
       gnome-keyring.enable = true;
+      gcr-ssh-agent.enable = false;
     };
 
     dbus.enable = true;

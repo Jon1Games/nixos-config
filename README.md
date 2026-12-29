@@ -135,7 +135,7 @@ The script will guide you through host selection and apply the configuration.
 
 #### 4. **Reboot**
 
-After the installation completes, reboot your system. If the installation was successful, you should be greeted by Hyprlock.
+After the installation completes, reboot your system and sign in at the display manager. Hyprlock will start with the Hyprland session and lock the screen after five minutes of inactivity.
 
 #### 5. **Post Install**
 
@@ -152,7 +152,6 @@ programs.git = {
 };
 ```
 - **nextcloud**: Login to your NC-Server and setup folder syncing :)
-- **KeePassXC**: for me `/run/user/1000/gnupg/S.gpg-agent.ssh` was discovered as SSH_ATUH_SOCK, but gpg-agent (with SSh-support) does not work with KeePass so i set `/run/user/1000/ssh-agent`
 
 # 👥 Credits
 

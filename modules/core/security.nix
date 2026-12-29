@@ -39,12 +39,13 @@ in
   # Required kernel module and udev permissions for virtual USB HID emulation
   boot.kernelModules = [ "uhid" "uinput" ];
 
+  users.groups.uhid = { };
+
   services.udev.extraRules = ''
-    KERNEL=="uhid", SUBSYSTEM=="misc", GROUP="input", MODE="0660"
+    KERNEL=="uhid", SUBSYSTEM=="misc", GROUP="uhid", MODE="0660"
   '';
 
-  # Ensure your user has access to both TPM (tss) and input (uhid) groups
-  users.users.${username}.extraGroups = [ "tss" "input" "wheel" "audio" "video"];
+  users.users.${username}.extraGroups = [ "tss" "uhid" "wheel" "audio" "video" ];
 
   environment.systemPackages = with pkgs; [
     yubikey-manager

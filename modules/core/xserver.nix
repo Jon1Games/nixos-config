@@ -1,4 +1,4 @@
-{ username, ... }:
+{ ... }:
 {
   services = {
     xserver = {
@@ -6,10 +6,6 @@
       xkb.layout = "de";
     };
 
-    displayManager.autoLogin = {
-      enable = true;
-      user = "${username}";
-    };
     libinput = {
       enable = true;
     };
